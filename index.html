@@ -165,4 +165,21 @@ $('pushDisable').onclick=async()=>{try{if(!cfg.token)throw Error('Introduz a cha
 for(const id of ['pushTasks','pushTaskTime','pushGeneric',...Object.keys(labels).map(k=>'push_'+k)])$(id).onchange=()=>{read();queue()};
 const originalSave=save;save=function(){originalSave();queue()};window.addEventListener('online',queue);document.addEventListener('visibilitychange',()=>{if(!document.hidden)queue()});if(cfg.enabled){status('Notificações configuradas.');queue()}else status('Notificações ainda não ativadas.');
 })();
-</script></html>
+</script><script>
+window.ecosystemAdapter={
+ app:'ritmo',
+ mount(panel){document.querySelector('main').querySelector('.top').after(panel)},
+ read(){return data},
+ isEmpty(v){return !['events','ideas','tasks','favoriteQuotes'].some(k=>v[k]?.length)&&!Object.keys(v.logs||{}).length},
+ editing(){return ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||tab==='add'},
+ apply(value){
+   if(!value||!Array.isArray(value.events)||!value.weeks||typeof value.weeks!=='object'||Array.isArray(value.weeks)||
+      !value.events.every(y=>y&&typeof y.id==='number'&&typeof y.d==='string'&&typeof y.a==='string'&&typeof y.b==='string'&&typeof y.n==='string'&&['work','gym','study','other','plan'].includes(y.t))||
+      ['ideas','tasks','favoriteQuotes'].some(k=>value[k]!=null&&!Array.isArray(value[k])))throw new Error('Dados do Ritmo inválidos.');
+   const next=JSON.parse(JSON.stringify(value));
+   next.logs??={};next.ideas??=[];next.tasks??=[];next.favoriteQuotes??=[];
+   localStorage.setItem('ritmo-v1',JSON.stringify(next));
+   data=next;render();
+ }
+};
+</script><script src="./ecosystem-sync.js" defer></script></html>
